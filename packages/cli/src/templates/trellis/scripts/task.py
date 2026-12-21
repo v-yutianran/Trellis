@@ -17,6 +17,7 @@ Usage:
     python3 task.py set-meta <dir> <key> <value>  # Set a task metadata key
     python3 task.py rename <dir> <new-slug> [--dry-run]  # Rename task + references
     python3 task.py archive <task-dir> [--skip-branch-validation]  # Archive completed task
+    python3 task.py publish <task-dir> --verified --files <path>... # Commit, push, and open PR/MR
     python3 task.py list                        # List active tasks
     python3 task.py list-archive [month]        # List archived tasks
     python3 task.py add-subtask <parent-dir> <child-dir>     # Link child to parent
@@ -68,6 +69,7 @@ from common.task_store import (
     cmd_add_subtask,
     cmd_remove_subtask,
 )
+from common.publish import cmd_publish
 from common.task_context import (
     cmd_add_context,
     cmd_validate,
@@ -744,6 +746,12 @@ def main() -> int:
         ),
     )
 
+    # publish
+    p_publish = subparsers.add_parser("publish", help="Commit, push, and open a PR/MR")
+    p_publish.add_argument("dir", help="Task directory or name")
+    p_publish.add_argument("--verified", action="store_true", help="Require a passing Verify phase before publishing")
+    p_publish.add_argument("--files", nargs="+", required=True, help="Files changed by this task; unrelated dirty files block publishing")
+
     # list
     p_list = subparsers.add_parser("list", help="List tasks")
     p_list.add_argument("--mine", "-m", action="store_true", help="My tasks only")
@@ -784,6 +792,7 @@ def main() -> int:
         "set-meta": cmd_set_meta,
         "rename": cmd_rename,
         "archive": cmd_archive,
+        "publish": cmd_publish,
         "add-subtask": cmd_add_subtask,
         "remove-subtask": cmd_remove_subtask,
         "list": cmd_list,

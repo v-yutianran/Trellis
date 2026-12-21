@@ -136,6 +136,8 @@ channel:
 #
 # codex:
 #   dispatch_mode: auto  # or "inline"; legacy alias: "sub-agent"
+#   single_session:
+#     auto_publish: true  # Codex inline only; commit/push/PR, never merge/deploy
 
 #-------------------------------------------------------------------------------
 # Sub-agent context injection limits
@@ -164,3 +166,9 @@ channel:
 #
 # prompt_injection:
 #   skip_keyword: "no-trellis"   # "" disables the escape hatch entirely
+
+# Current Trellis checkout uses the Codex single-session workflow.
+codex:
+  dispatch_mode: inline
+  single_session:
+    auto_publish: true
