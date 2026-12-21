@@ -173,6 +173,26 @@ def get_codex_dispatch_mode(repo_root: Path | None = None) -> str:
     return "inline"
 
 
+def get_codex_single_session_auto_publish(repo_root: Path | None = None) -> bool:
+    """Enable commit/push/PR publication only for Codex inline sessions.
+
+    Explicit ``codex.single_session.auto_publish`` wins. Without an override,
+    inline is safe to treat as the single-session workflow, while sub-agent
+    mode remains manual and cannot publish implicitly.
+    """
+    config = _load_config(repo_root)
+    codex = config.get("codex")
+    if not isinstance(codex, dict):
+        return False
+    single = codex.get("single_session")
+    if not isinstance(single, dict):
+        return str(codex.get("dispatch_mode", DEFAULT_CODEX_DISPATCH_MODE)).strip().lower() == "inline"
+    raw = single.get("auto_publish")
+    if raw is None:
+        return str(codex.get("dispatch_mode", DEFAULT_CODEX_DISPATCH_MODE)).strip().lower() == "inline"
+    return coerce_config_bool(raw, False, "codex.single_session.auto_publish")
+
+
 DEFAULT_CONTEXT_INJECTION_MAX_FILE_BYTES = 32768
 DEFAULT_CONTEXT_INJECTION_MAX_ARTIFACT_BYTES = 65536
 DEFAULT_CONTEXT_INJECTION_MAX_TOTAL_BYTES = 131072

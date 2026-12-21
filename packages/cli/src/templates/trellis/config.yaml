@@ -128,6 +128,8 @@ channel:
 #
 # codex:
 #   dispatch_mode: auto  # or "inline"; legacy alias: "sub-agent"
+#   single_session:
+#     auto_publish: true  # Codex inline only; commit/push/PR, never merge/deploy
 
 #-------------------------------------------------------------------------------
 # Sub-agent context injection limits

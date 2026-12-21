@@ -4,11 +4,21 @@ description: "Trellis Copilot prompt: Finish Work — survey + archive task + re
 
 # Finish Work
 
-Wrap up the current session: archive the active task (and any other completed-but-unarchived tasks the user wants to clean up) and record the session journal. Code commits are NOT done here — those happen in workflow Phase 3.4 before you invoke this prompt.
+Wrap up the current session: archive the active task (and any other completed-but-unarchived tasks the user wants to clean up) and record the session journal. Code commits are normally done in Phase 3.4. Codex inline single-session tasks may run the guarded `task.py publish --verified` command before archive.
 
 **Timing**: After Phase 3.4 (Commit changes) — when the working tree is already clean.
 
 ---
+
+## Codex inline single-session publication
+
+When the active route is Codex inline and Verify has passed, publish the task before archiving it. First list the files changed by this task, then run:
+
+```bash
+{{PYTHON_CMD}} ./.trellis/scripts/task.py publish <task-name> --verified --files <changed-file> ...
+```
+
+The command fails closed when automatic publication is disabled, Verify evidence is missing, the branch equals its base, a remote is missing, or dirty files fall outside the listed task files. It creates a commit, uses a non-force push, and opens or reuses a draft PR/MR. It never merges or deploys. Other routes retain their existing manual commit/push flow.
 
 ## Step 1: Survey current state
 
